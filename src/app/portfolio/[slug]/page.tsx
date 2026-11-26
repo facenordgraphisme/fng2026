@@ -1,11 +1,10 @@
 import { getProjectBySlug, getProjects } from "@/sanity/lib/queries";
-import AnimatedText from "@/components/AnimatedText";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
+import { BrowserFrame, ButtonLink, CtaBand, PageHero, Section, delay, wrap } from "@/components/site/ui";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const resolvedParams = await params;
@@ -51,30 +50,24 @@ const renderBlock = (block: any, index: number) => {
   if (block._type === "image") {
     if (!block.url) return null;
     return (
-      <div key={index} className="my-10 relative w-full h-[350px] md:h-[500px] rounded-[32px] overflow-hidden shadow-sm bg-gray-100 dark:bg-gray-800">
-        <Image src={block.url} alt={block.alt || "Illustration du projet"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px" className="object-cover" />
+      <div key={index} data-reveal="clip" className="relative my-10 aspect-[16/10] w-full overflow-hidden rounded-2xl bg-card ring-1 ring-line">
+        <Image src={block.url} alt={block.alt || "Illustration du projet"} fill sizes="(max-width: 1200px) 100vw, 900px" className="object-cover" />
       </div>
     );
   }
-
   if (block._type !== "block") return null;
   const text = block.children?.map((c: any) => c.text).join("") || "";
-
   switch (block.style) {
     case "h2":
-      return <h2 key={index} className="text-2xl lg:text-3xl font-bold mt-12 mb-4 text-[#1a1a1a] dark:text-white leading-snug">{text}</h2>;
+      return <h2 key={index}>{text}</h2>;
     case "h3":
-      return <h3 key={index} className="text-xl font-bold mt-8 mb-3 text-[#1a1a1a] dark:text-white">{text}</h3>;
+      return <h3 key={index}>{text}</h3>;
     case "blockquote":
-      return (
-        <blockquote key={index} className="border-l-4 border-[#239ea0] pl-6 my-8 italic text-xl text-[#666666] dark:text-[#a1a1aa] bg-gray-50 dark:bg-white/5 py-6 rounded-r-xl">
-          {text}
-        </blockquote>
-      );
+      return <blockquote key={index}>{text}</blockquote>;
     case "normal":
     default:
-      if (!text.trim()) return <br key={index} />;
-      return <p key={index} className="text-[#666666] dark:text-[#a1a1aa] leading-relaxed mb-5 text-[17px]">{text}</p>;
+      if (!text.trim()) return null;
+      return <p key={index}>{text}</p>;
   }
 };
 
@@ -124,8 +117,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     },
   };
 
+  const liveUrl = project.link && project.link !== "#" ? project.link : undefined;
+  const host = liveUrl?.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
   return (
-    <div className="relative w-full min-h-screen text-[#1a1a1a] dark:text-white transition-colors duration-300 pb-24">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(creativeWorkSchema) }} />
       <BreadcrumbSchema
         items={[
@@ -135,205 +131,114 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         ]}
       />
 
-      {/* Hero */}
-      <div className="bg-[#f4f7f9] dark:bg-[#111111] pt-32 pb-32 px-6 relative overflow-hidden transition-colors duration-300">
-        <div className="max-w-5xl mx-auto relative z-10 flex flex-col items-center text-center">
-          <AnimatedText effect="fade-up" delay={0.1}>
-            <Link
-              href="/portfolio"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[#666666] dark:text-[#a1a1aa] hover:text-[#239ea0] dark:hover:text-[#239ea0] transition-colors mb-8 group bg-white dark:bg-[#1a1a1a] px-4 py-2 rounded-full border border-gray-100 dark:border-white/5 shadow-sm"
-            >
-              <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-              Retour au Portfolio
-            </Link>
-          </AnimatedText>
-
-          {/* Tags */}
-          {tags.length > 0 && (
-            <AnimatedText effect="fade-up" delay={0.15} className="flex flex-wrap gap-2 justify-center mb-6">
+      <PageHero
+        back={{ href: "/portfolio", label: "Retour au portfolio" }}
+        eyebrow={project.sector || "Réalisation"}
+        title={project.title}
+        lead={project.description}
+        foot={
+          tags.length > 0 ? (
+            <ul className="flex flex-wrap gap-2 border-t border-line pt-6">
               {tags.map((tag) => (
-                <span key={tag} className="text-xs font-semibold px-3 py-1 rounded-full bg-[#239ea0]/10 text-[#239ea0] border border-[#239ea0]/20">
+                <li key={tag} className="fn-mono rounded-full border border-line px-3.5 py-1.5 text-[11px] uppercase tracking-[.12em] text-soft">
                   {tag}
-                </span>
+                </li>
               ))}
-            </AnimatedText>
-          )}
+            </ul>
+          ) : undefined
+        }
+      >
+        {liveUrl && <ButtonLink href={liveUrl} external>Visiter le site</ButtonLink>}
+        <ButtonLink href="/contact" ghost>Un projet similaire ?</ButtonLink>
+      </PageHero>
 
-          <AnimatedText effect="fade-up" delay={0.2} className="mb-4">
-            <h1 className="text-5xl md:text-7xl font-extrabold text-[#1a1a1a] dark:text-white leading-tight">
-              {project.title}
-            </h1>
-          </AnimatedText>
-
-          {project.sector && (
-            <AnimatedText effect="fade-up" delay={0.25}>
-              <p className="text-[#239ea0] text-sm font-semibold uppercase tracking-wider mb-2">{project.sector}</p>
-            </AnimatedText>
-          )}
-
-          <AnimatedText effect="fade-up" delay={0.3}>
-            <p className="text-xl md:text-2xl text-[#666666] dark:text-[#a1a1aa] max-w-3xl mx-auto leading-relaxed mt-2">
-              {project.description}
-            </p>
-          </AnimatedText>
-
-          {project.link && project.link !== "#" && (
-            <AnimatedText effect="fade-up" delay={0.4} className="mt-10">
-              <a
-                href={project.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 px-8 py-4 bg-[#1a1a1a] dark:bg-white text-white dark:text-[#1a1a1a] font-bold rounded-xl hover:bg-[#239ea0] dark:hover:bg-[#239ea0] dark:hover:text-white transition-colors shadow-lg"
-              >
-                Visiter le site <ExternalLink size={18} />
-              </a>
-            </AnimatedText>
-          )}
-        </div>
-      </div>
-
-      {/* Main image */}
       {project.mainImage?.url && (
-        <div className="max-w-6xl mx-auto px-6 mt-0 md:-mt-20 relative z-20">
-          <div className="relative w-full h-[400px] md:h-[620px] rounded-[40px] overflow-hidden shadow-2xl border border-gray-100 dark:border-white/5 bg-gray-100 dark:bg-gray-800">
-            <div className="absolute inset-0 bg-black/5 mix-blend-overlay z-10 pointer-events-none" />
-            <Image
-              src={project.mainImage.url}
-              alt={`Réalisation web ${project.title} — Face Nord Graphisme Hautes-Alpes`}
-              fill
-              priority
-              sizes="(max-width: 1280px) 100vw, 1280px"
-              className="object-cover hover:scale-[1.03] transition-transform duration-500"
-            />
+        <div className={`${wrap} py-12 md:py-16`}>
+          <div data-reveal="focus">
+            <BrowserFrame src={project.mainImage.url} alt={`Réalisation web ${project.title} — Face Nord Graphisme Hautes-Alpes`} url={host} sizes="(max-width: 1400px) 92vw, 1280px" priority />
           </div>
         </div>
       )}
 
-      {/* Content */}
       {((project.content && Array.isArray(project.content)) || project.description) && (
-        <div className="max-w-4xl mx-auto px-6 mt-20 md:mt-32">
-          <AnimatedText effect="fade-up" delay={0.2} className="bg-white dark:bg-[#1a1a1a] p-8 md:p-16 rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.04)] dark:shadow-none border border-gray-50 dark:border-white/5 transition-colors duration-300">
-            <div className="prose prose-lg dark:prose-invert max-w-none">
-              {project.content && Array.isArray(project.content)
-                ? project.content.map((block: any, i: number) => renderBlock(block, i))
-                : <p className="text-[#666666] dark:text-[#a1a1aa] text-lg leading-relaxed">{project.description}</p>
-              }
-            </div>
-          </AnimatedText>
-        </div>
+        <Section index="01" label="Le projet">
+          <div className="fn-prose max-w-3xl [&>h2:first-child]:mt-0">
+            {project.content && Array.isArray(project.content)
+              ? project.content.map((block: any, i: number) => renderBlock(block, i))
+              : <p>{project.description}</p>}
+          </div>
+        </Section>
       )}
 
-      {/* Gallery */}
       {project.gallery && project.gallery.length > 0 && (
-        <div className="max-w-6xl mx-auto px-6 mt-24">
-          <AnimatedText effect="fade-up" className="mb-12 text-center">
-            <h2 className="text-3xl md:text-4xl font-bold text-[#1a1a1a] dark:text-white">Aperçu du projet</h2>
-          </AnimatedText>
-          <div className="grid md:grid-cols-2 gap-6">
+        <Section index="02" label="Aperçu du projet" wide>
+          <div className="grid gap-5 md:grid-cols-2">
             {project.gallery.map((img: any, i: number) => {
               if (!img.url) return null;
               const isFirst = i === 0 && project.gallery.length % 2 !== 0;
               return (
-                <AnimatedText
+                <div
                   key={i}
-                  effect="fade-up"
-                  delay={i * 0.1}
-                  className={`relative rounded-[28px] overflow-hidden shadow-lg border border-gray-100 dark:border-white/5 bg-gray-100 dark:bg-gray-800 ${isFirst ? "md:col-span-2 h-[400px] md:h-[560px]" : "h-[280px] md:h-[400px]"}`}
+                  data-reveal={i % 2 ? "wipe" : "clip"}
+                  style={delay((i % 2) * 120)}
+                  className={`group relative overflow-hidden rounded-2xl bg-card ring-1 ring-line ${isFirst ? "aspect-[16/8] md:col-span-2" : "aspect-[16/11]"}`}
                 >
                   <Image
                     src={img.url}
                     alt={`Aperçu ${project.title} — ${i + 1}`}
                     fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
-                    className="object-cover hover:scale-[1.03] transition-transform duration-500"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1400px) 50vw, 700px"
+                    className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]"
                   />
-                </AnimatedText>
+                </div>
               );
             })}
           </div>
-        </div>
+        </Section>
       )}
 
-      {/* Maillage interne — Projets similaires */}
       {relatedProjects.length > 0 && (
-        <div className="max-w-6xl mx-auto px-6 mt-28">
-          <AnimatedText effect="fade-up" className="mb-3 text-center">
-            <p className="text-sm font-semibold tracking-widest uppercase text-[#239ea0]">À découvrir aussi</p>
-          </AnimatedText>
-          <AnimatedText effect="fade-up" delay={0.1} className="mb-12 text-center">
-            <h2 className="text-3xl md:text-4xl font-bold text-[#1a1a1a] dark:text-white">Autres réalisations</h2>
-          </AnimatedText>
-          <div className="grid md:grid-cols-3 gap-6">
+        <Section label="À découvrir aussi" title="Autres réalisations" wide>
+          <div className="grid gap-5 md:grid-cols-3">
             {relatedProjects.map((related: any, i: number) => {
               const href = related.slug?.current ? `/portfolio/${related.slug.current}` : "/portfolio";
               const relatedImage = related.mainImage?.url || related.mainImage;
               const relatedTags: string[] = related.tags || [];
               return (
-                <AnimatedText key={i} effect="fade-up" delay={i * 0.1}>
-                  <Link href={href} className="block group">
-                    <article className="relative h-64 rounded-[24px] overflow-hidden bg-gray-100 dark:bg-[#1a1a1a] border border-gray-100 dark:border-white/5 shadow-md hover:shadow-xl transition-all duration-300 group-hover:-translate-y-1">
-                      {relatedImage && (
-                        <Image
-                          src={relatedImage}
-                          alt={`Réalisation ${related.title} — Face Nord Graphisme`}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 33vw"
-                          className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10" />
-                      <div className="absolute bottom-5 left-5 right-5 z-20">
-                        {relatedTags[0] && (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#239ea0]/90 text-white mb-2 inline-block">{relatedTags[0]}</span>
-                        )}
-                        <h3 className="text-lg font-bold text-white group-hover:text-[#239ea0] transition-colors leading-tight">{related.title}</h3>
-                        <div className="flex items-center gap-1 mt-2 text-[#239ea0] text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
-                          Voir le projet <ArrowRight size={12} />
-                        </div>
-                      </div>
-                    </article>
-                  </Link>
-                </AnimatedText>
+                <Link key={i} href={href} data-reveal="flip" style={delay(i * 120)} className="group block">
+                  <div className="relative aspect-[16/11] overflow-hidden rounded-2xl bg-card ring-1 ring-line transition-[box-shadow] duration-500 group-hover:ring-accent">
+                    {relatedImage && (
+                      <Image
+                        src={relatedImage}
+                        alt={`Réalisation ${related.title} — Face Nord Graphisme`}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover object-top transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-105"
+                      />
+                    )}
+                  </div>
+                  <p className="fn-mono mt-4 text-[11px] uppercase tracking-[.14em] text-accent">{relatedTags[0] || "Réalisation"}</p>
+                  <h3 className="fn-display mt-1.5 flex items-center justify-between gap-4 text-3xl transition-colors group-hover:text-accent">
+                    {related.title}
+                    <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1.5">→</span>
+                  </h3>
+                </Link>
               );
             })}
           </div>
-          <AnimatedText effect="fade-up" delay={0.4} className="mt-10 text-center">
-            <Link
-              href="/portfolio"
-              className="inline-flex items-center gap-2 text-[#239ea0] font-semibold hover:underline underline-offset-4 text-sm"
-            >
-              Voir tous les projets <ArrowRight size={14} />
-            </Link>
-          </AnimatedText>
-        </div>
+          <p data-reveal className="mt-12">
+            <ButtonLink href="/portfolio" ghost>Voir tous les projets</ButtonLink>
+          </p>
+        </Section>
       )}
 
-      {/* CTA */}
-      <div className="max-w-4xl mx-auto px-6 mt-28">
-        <AnimatedText effect="zoom-in" delay={0.3} className="text-center bg-gradient-to-br from-[#f4f7f9] to-white dark:from-[#111111] dark:to-[#1a1a1a] py-20 px-8 rounded-[40px] border border-gray-100 dark:border-white/5 relative overflow-hidden group">
-          <div className="absolute inset-0 bg-[#239ea0]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-          <h3 className="text-3xl md:text-4xl font-bold mb-5 text-[#1a1a1a] dark:text-white relative z-10">
-            Un projet similaire en tête ?
-          </h3>
-          <p className="text-lg text-[#666666] dark:text-[#a1a1aa] mb-10 max-w-2xl mx-auto relative z-10 leading-relaxed">
-            Contactez-moi pour discuter de vos besoins. Nous construirons ensemble la solution idéale pour votre entreprise.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center relative z-10">
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 px-10 py-5 bg-[#239ea0] text-white font-bold text-lg rounded-xl hover:bg-[#1c8486] transition-[background-color,transform] shadow-[0_10px_30px_rgba(35,158,160,0.3)] hover:-translate-y-0.5 active:translate-y-0"
-            >
-              Démarrer un projet <ArrowRight size={18} />
-            </Link>
-            <Link
-              href="/prestations"
-              className="inline-flex items-center gap-2 px-10 py-5 bg-white dark:bg-[#1a1a1a] text-[#1a1a1a] dark:text-white font-bold text-lg rounded-xl border border-gray-200 dark:border-white/10 hover:border-[#239ea0] dark:hover:border-[#239ea0] transition-colors"
-            >
-              Mes prestations <ExternalLink size={16} />
-            </Link>
-          </div>
-        </AnimatedText>
-      </div>
-    </div>
+      <CtaBand
+        model="ecran"
+        title="Un projet similaire en tête ?"
+        text="Contactez-moi pour discuter de vos besoins. Nous construirons ensemble la solution idéale pour votre entreprise."
+        primary={{ href: "/contact", label: "Démarrer un projet" }}
+        secondary={{ href: "/prestations", label: "Mes prestations" }}
+      />
+    </>
   );
 }

@@ -1,8 +1,8 @@
-import AnimatedText from "@/components/AnimatedText";
 import { getPosts } from "@/sanity/lib/queries";
 import Link from "next/link";
 import Image from "next/image";
 import { Metadata } from "next";
+import { PageHero, delay, wrap } from "@/components/site/ui";
 
 export const metadata: Metadata = {
   title: "Blog Web & SEO | Astuces digitales Hautes-Alpes",
@@ -14,46 +14,54 @@ export default async function BlogPage() {
   const posts = await getPosts();
 
   return (
-    <div className="pt-24 pb-20 px-6 max-w-7xl mx-auto min-h-screen">
-      <AnimatedText>
-        <h1 className="text-5xl md:text-6xl font-black mb-16 text-center tracking-tight text-[#1a1a1a]">
-          Le <span className="text-[#239ea0]">Blog</span>
-        </h1>
-      </AnimatedText>
+    <>
+      <PageHero
+        size="md"
+        model="logo"
+        eyebrow="Carnet de route"
+        title="Le *blog*"
+        lead="Conseils concrets sur la création de site internet et le référencement, pour les entreprises des Hautes-Alpes."
+      />
 
-      {posts.length === 0 ? (
-        <AnimatedText className="text-center p-16 bg-white border border-gray-100 shadow-sm rounded-3xl">
-          <p className="text-[#666666] text-xl">Aucun article n'a encore été publié.</p>
-          <p className="text-gray-400 mt-2">Revenez très bientôt !</p>
-        </AnimatedText>
-      ) : (
-        <div className="grid md:grid-cols-3 gap-8">
-          {posts.map((post: any, index: number) => {
-            const href = post.slug?.current ? `/blog/${post.slug.current}` : "/blog";
-            const imageUrl = post.mainImage?.url || post.mainImage;
-            return (
-              <Link href={href} key={index} className="block group">
-                <AnimatedText className="flex flex-col bg-white border border-gray-100 shadow-[0_10px_20px_rgba(0,0,0,0.03)] rounded-3xl hover:shadow-[0_15px_30px_rgba(35,158,160,0.1)] hover:-translate-y-2 transition-all overflow-hidden h-full">
-                  {imageUrl ? (
-                    <div className="h-48 w-full overflow-hidden relative">
-                      <Image src={imageUrl} alt={post.title} fill priority={index === 0} sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-105 transition-transform" />
-                    </div>
-                  ) : (
-                    <div className="h-48 w-full bg-[#f4f7f9] flex items-center justify-center">
-                      <span className="text-4xl">📝</span>
-                    </div>
-                  )}
-                  <div className="p-8 flex-grow">
-                    <p className="text-sm font-bold text-[#239ea0] mb-2">{post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('fr-FR') : 'Récent'}</p>
-                    <h2 className="text-xl font-bold text-[#1a1a1a] leading-tight group-hover:text-[#239ea0] transition-colors">{post.title}</h2>
-                    {post.excerpt && <p className="text-[#666666] mt-3 line-clamp-3 text-sm">{post.excerpt}</p>}
+      <div className={`${wrap} py-16 md:py-24`}>
+        {posts.length === 0 ? (
+          <p className="text-xl text-soft">Aucun article n&apos;a encore été publié. Revenez très bientôt !</p>
+        ) : (
+          <div className="grid gap-x-8 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
+            {posts.map((post: any, index: number) => {
+              const href = post.slug?.current ? `/blog/${post.slug.current}` : "/blog";
+              const imageUrl = post.mainImage?.url || post.mainImage;
+              return (
+                <Link href={href} key={index} data-reveal={["flip", "focus", "up"][index % 3]} style={delay((index % 3) * 110)} className="group block">
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-card ring-1 ring-line transition-[box-shadow] duration-500 group-hover:ring-accent">
+                    {imageUrl ? (
+                      <Image
+                        src={imageUrl}
+                        alt={post.title}
+                        fill
+                        priority={index === 0}
+                        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="fn-contours absolute inset-[-30%] opacity-25" />
+                    )}
                   </div>
-                </AnimatedText>
-              </Link>
-            )
-          })}
-        </div>
-      )}
-    </div>
-  )
+                  <p className="fn-mono mt-5 flex items-center gap-3 text-[11px] uppercase tracking-[.16em] text-accent">
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <span className="h-px w-6 bg-current" />
+                    {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString("fr-FR") : "Récent"}
+                  </p>
+                  <h2 className="mt-3 text-xl font-semibold leading-snug text-ink transition-colors [font-family:var(--font-ecrins-body)]! group-hover:text-accent md:text-2xl">
+                    {post.title}
+                  </h2>
+                  {post.excerpt && <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-soft">{post.excerpt}</p>}
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </>
+  );
 }

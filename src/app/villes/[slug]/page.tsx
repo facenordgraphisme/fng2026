@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import { ArrowRight, Phone, Mail, MapPin, Clock, CheckCircle2 } from "lucide-react";
+import { SERVICES } from "@/lib/services";
+import { ButtonLink, Check, CtaBand, FaqList, LinkRows, PageHero, Section, Stats } from "@/components/site/ui";
 
 export async function generateStaticParams() {
   const slugs = await getAllCityPageSlugs();
@@ -52,7 +53,7 @@ const renderInline = (block: any) => {
           href={linkDef.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#239ea0] hover:underline font-medium"
+          
         >
           {child.text}
         </a>
@@ -60,7 +61,7 @@ const renderInline = (block: any) => {
         <Link
           key={i}
           href={linkDef.href}
-          className="text-[#239ea0] hover:underline font-medium"
+          
         >
           {child.text}
         </Link>
@@ -75,31 +76,23 @@ const renderInline = (block: any) => {
 
 const renderBlock = (block: any, index: number) => {
   if (block._type === "spokeCard") {
-    return (
-      <div
-        key={index}
-        className="border-2 border-[#e8f5f5] dark:border-white/10 rounded-2xl p-6 md:p-8 my-8 bg-white dark:bg-[#1a1a1a] shadow-sm dark:shadow-none hover:shadow-md dark:hover:shadow-none transition-shadow"
-      >
-        {block.badge && (
-          <div className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#239ea0] mb-2">
-            {block.badge}
-          </div>
-        )}
-        {block.title && (
-          <h3 className="text-xl font-bold text-[#1a1a1a] dark:text-white mb-3">{block.title}</h3>
-        )}
-        {block.description && (
-          <p className="text-[#666] dark:text-[#a1a1aa] text-sm mb-5 leading-relaxed">{block.description}</p>
-        )}
+    const card = (
+      <>
+        {block.badge && <span className="fn-mono mb-2 block text-[11px] uppercase tracking-[.16em] text-accent">{block.badge}</span>}
+        {block.title && <span className="block text-xl font-semibold leading-snug text-ink transition-colors group-hover:text-accent md:text-2xl">{block.title}</span>}
+        {block.description && <span className="mt-2 block text-[15px] leading-relaxed text-soft">{block.description}</span>}
         {block.linkUrl && (
-          <Link
-            href={block.linkUrl}
-            className="text-[#239ea0] font-bold text-sm hover:underline inline-flex items-center gap-1"
-          >
-            {block.linkText || "En savoir plus"} →
-          </Link>
+          <span className="fn-mono mt-4 flex items-center gap-2 text-[11px] uppercase tracking-[.16em] text-accent">
+            {block.linkText || "En savoir plus"} <span aria-hidden="true" className="transition-transform group-hover:translate-x-1.5">→</span>
+          </span>
         )}
-      </div>
+      </>
+    );
+    const classes = "group my-8 block rounded-2xl bg-card p-6 no-underline ring-1 ring-line transition-[box-shadow] duration-500 hover:ring-accent md:p-8";
+    return block.linkUrl ? (
+      <Link key={index} href={block.linkUrl} data-reveal className={classes} style={{ textDecoration: "none" }}>{card}</Link>
+    ) : (
+      <div key={index} data-reveal className={classes}>{card}</div>
     );
   }
 
@@ -107,39 +100,9 @@ const renderBlock = (block: any, index: number) => {
     const { title, items } = block;
     if (!items?.length) return null;
     return (
-      <div key={index} className="mb-10">
-        {title && (
-          <h2 className="text-2xl font-bold mb-6 text-[#1a1a1a]">{title}</h2>
-        )}
-        <div className="space-y-4">
-          {items.map((item: any, i: number) => (
-            <details
-              key={item._key || i}
-              className="group bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-white/10 shadow-sm dark:shadow-none [&_summary::-webkit-details-marker]:hidden open:shadow-md dark:open:shadow-none transition-all"
-            >
-              <summary className="flex cursor-pointer items-center justify-between gap-2 p-5 font-bold text-[#1a1a1a] dark:text-white text-base outline-none group-open:text-[#239ea0] transition-colors">
-                {item.question}
-                <svg
-                  className="size-5 shrink-0 transition duration-300 group-open:-rotate-180 text-[#239ea0]"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </summary>
-              <div className="px-5 pb-5">
-                <p className="text-[#666] dark:text-[#a1a1aa] leading-relaxed text-base">{item.answer}</p>
-              </div>
-            </details>
-          ))}
-        </div>
+      <div key={index} className="my-12">
+        {title && <h2>{title}</h2>}
+        <FaqList items={items.map((item: any) => ({ q: item.question, a: item.answer }))} />
       </div>
     );
   }
@@ -147,64 +110,26 @@ const renderBlock = (block: any, index: number) => {
   if (block._type !== "block") return null;
   const plainText = block.children?.map((c: any) => c.text).join("") || "";
 
-  if (block.listItem === "bullet") {
-    return (
-      <li key={index} className="flex items-start gap-3 text-[#444] dark:text-[#a1a1aa] text-base leading-relaxed">
-        <CheckCircle2 className="size-5 text-[#239ea0] shrink-0 mt-0.5" />
-        <span>{renderInline(block)}</span>
-      </li>
-    );
-  }
-  if (block.listItem === "number") {
-    return (
-      <li key={index} className="text-[#444] dark:text-[#a1a1aa] text-base leading-relaxed pl-2">
-        {renderInline(block)}
-      </li>
-    );
-  }
+  if (block.listItem === "bullet") return <Check key={index}>{renderInline(block)}</Check>;
+  if (block.listItem === "number") return <li key={index} className="pl-2 leading-relaxed">{renderInline(block)}</li>;
 
   switch (block.style) {
     case "h2":
-      return (
-        <h2
-          key={index}
-          className="text-2xl md:text-3xl font-bold mt-14 mb-6 text-[#1a1a1a] dark:text-white leading-tight"
-        >
-          {renderInline(block)}
-        </h2>
-      );
+      return <h2 key={index} data-reveal>{renderInline(block)}</h2>;
     case "h3":
-      return (
-        <h3 key={index} className="text-xl font-bold mt-10 mb-4 text-[#1a1a1a] dark:text-white">
-          {renderInline(block)}
-        </h3>
-      );
+      return <h3 key={index}>{renderInline(block)}</h3>;
     case "blockquote":
-      return (
-        <blockquote
-          key={index}
-          className="border-l-4 border-[#239ea0] pl-6 my-8 bg-[#f4f7f9] dark:bg-[#1a1a1a] py-6 rounded-r-2xl italic text-[#333] dark:text-[#a1a1aa] text-lg leading-relaxed"
-        >
-          {renderInline(block)}
-        </blockquote>
-      );
+      return <blockquote key={index}>{renderInline(block)}</blockquote>;
     case "capsule":
       return (
-        <div
-          key={index}
-          className="bg-[#f9fafb] dark:bg-[#1a1a1a] border border-[#e5e7eb] dark:border-white/10 rounded-2xl p-6 my-8 italic text-[#555] dark:text-[#a1a1aa] text-base leading-relaxed"
-        >
-          {renderInline(block)}
+        <div key={index} className="my-8 rounded-2xl bg-card p-6 ring-1 ring-line [&]:text-soft">
+          <p className="!mb-0 italic">{renderInline(block)}</p>
         </div>
       );
     case "normal":
     default:
-      if (!plainText.trim()) return <br key={index} />;
-      return (
-        <p key={index} className="text-[#444] dark:text-[#a1a1aa] text-lg leading-[1.8] mb-6">
-          {renderInline(block)}
-        </p>
-      );
+      if (!plainText.trim()) return null;
+      return <p key={index}>{renderInline(block)}</p>;
   }
 };
 
@@ -224,7 +149,7 @@ function renderBlocks(blocks: any[]) {
         i++;
       }
       output.push(
-        <Tag key={`list-${i}`} className={`mb-8 space-y-2 ${listType === "number" ? "list-decimal ml-6" : ""}`}>
+        <Tag key={`list-${i}`} className={`mb-8 space-y-2.5 text-[1.0625rem] text-soft ${listType === "number" ? "ml-6 list-decimal marker:text-accent" : ""}`}>
           {listItems}
         </Tag>
       );
@@ -237,13 +162,6 @@ function renderBlocks(blocks: any[]) {
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────
-
-const SERVICES = [
-  { icon: "💻", label: "Site vitrine", desc: "Dès 500 €" },
-  { icon: "🛒", label: "E-commerce", desc: "Boutique & réservation" },
-  { icon: "🔍", label: "SEO local", desc: "Visibilité Google Maps" },
-  { icon: "🔧", label: "Refonte", desc: "Modernisation & performance" },
-];
 
 export default async function CityPage({
   params,
@@ -293,144 +211,50 @@ export default async function CityPage({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }} />
       <BreadcrumbSchema
         items={[
           { name: "Accueil", url: "https://www.facenordgraphisme.fr" },
           { name: page.city, url: `https://www.facenordgraphisme.fr/villes/${slug}` },
         ]}
       />
-      {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-        />
-      )}
+      {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
 
-      <div className="min-h-screen bg-white dark:bg-[#111111] text-[#1a1a1a] dark:text-white transition-colors">
+      <PageHero
+        size="md"
+        model="balise"
+        eyebrow={<>{page.city} · Hautes-Alpes (05)</>}
+        title={page.headline}
+        lead={page.intro}
+        foot={
+          <Stats
+            items={[
+              { value: "10+", label: "Années d'expérience" },
+              { value: "48 h", label: "Délai de réponse" },
+              { value: "dès 500 €", label: "Tarif site vitrine" },
+              { value: "100 %", label: "Propriété du code" },
+            ]}
+          />
+        }
+      >
+        <ButtonLink href="/contact">Demander un devis gratuit</ButtonLink>
+        <ButtonLink href="mailto:contact@facenordgraphisme.fr" ghost>contact@facenordgraphisme.fr</ButtonLink>
+      </PageHero>
 
-        {/* ── Hero ── */}
-        <section className="bg-[#1a1a1a] text-white pt-28 pb-20 px-6">
-          <div className="max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-2 bg-[#239ea0]/20 text-[#239ea0] text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
-              <MapPin className="size-3.5" />
-              {page.city} — Hautes-Alpes (05)
-            </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6 tracking-tight">
-              {page.headline}
-            </h1>
-            {page.intro && (
-              <p className="text-lg md:text-xl text-gray-300 leading-relaxed mb-10 max-w-2xl">
-                {page.intro}
-              </p>
-            )}
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Link
-                href="/contact"
-                className="inline-flex items-center justify-center gap-2 bg-[#239ea0] hover:bg-[#1d8486] text-white font-bold px-8 py-4 rounded-2xl transition-colors text-base"
-              >
-                Demander un devis gratuit
-                <ArrowRight className="size-5" />
-              </Link>
-              <a
-                href="mailto:contact@facenordgraphisme.fr"
-                className="inline-flex items-center justify-center gap-2 border-2 border-white/20 hover:border-white/50 text-white font-semibold px-8 py-4 rounded-2xl transition-colors text-base"
-              >
-                <Mail className="size-5" />
-                contact@facenordgraphisme.fr
-              </a>
-            </div>
-          </div>
-        </section>
+      <Section index="01" label="Prestations" title={`Mes prestations à ${page.city}`}>
+        <LinkRows items={SERVICES.map((service) => ({ href: service.href, badge: service.pricingFrom, label: service.title, desc: service.problem }))} />
+      </Section>
 
-        {/* ── Stats strip ── */}
-        <section className="bg-[#f4f7f9] dark:bg-[#111111] border-b border-gray-100 dark:border-white/10 transition-colors">
-          <div className="max-w-4xl mx-auto px-6 py-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div>
-              <div className="text-3xl font-bold text-[#239ea0]">10+</div>
-              <div className="text-sm text-gray-500 dark:text-[#a1a1aa] mt-1">Années d'expérience</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-[#239ea0]">48 h</div>
-              <div className="text-sm text-gray-500 dark:text-[#a1a1aa] mt-1">Délai de réponse</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-[#239ea0]">dès 500€</div>
-              <div className="text-sm text-gray-500 dark:text-[#a1a1aa] mt-1">Tarif site vitrine</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-[#239ea0]">100%</div>
-              <div className="text-sm text-gray-500 dark:text-[#a1a1aa] mt-1">Propriété du code</div>
-            </div>
-          </div>
-        </section>
+      <Section index="02" label={`Sur place, à ${page.city}`}>
+        <article className="fn-prose max-w-3xl [&>h2:first-child]:mt-0">{renderBlocks(page.body || [])}</article>
+      </Section>
 
-        {/* ── Services strip ── */}
-        <section className="max-w-4xl mx-auto px-6 py-14">
-          <h2 className="text-2xl font-bold text-[#1a1a1a] dark:text-white mb-8 text-center">
-            Mes prestations à {page.city}
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {SERVICES.map((s) => (
-              <div
-                key={s.label}
-                className="bg-[#f9fafb] dark:bg-[#1a1a1a] border border-gray-100 dark:border-white/10 rounded-2xl p-5 text-center hover:border-[#239ea0] hover:shadow-sm dark:hover:shadow-none transition-all"
-              >
-                <div className="text-3xl mb-3">{s.icon}</div>
-                <div className="font-bold text-[#1a1a1a] dark:text-white text-sm mb-1">{s.label}</div>
-                <div className="text-[#239ea0] text-xs font-semibold">{s.desc}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Body content ── */}
-        <article className="max-w-3xl mx-auto px-6 pb-16">
-          {renderBlocks(page.body || [])}
-        </article>
-
-        {/* ── CTA block ── */}
-        <section className="bg-[#1a1a1a] text-white py-20 px-6">
-          <div className="max-w-2xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              Votre projet à {page.city} — devis gratuit sous 48 h
-            </h2>
-            <p className="text-gray-300 text-lg mb-10">
-              Décrivez votre projet en quelques lignes : type de site, nombre de pages, délai souhaité.
-              Je vous réponds avec une estimation claire, sans engagement.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link
-                href="/contact"
-                className="inline-flex items-center justify-center gap-2 bg-[#239ea0] hover:bg-[#1d8486] text-white font-bold px-8 py-4 rounded-2xl transition-colors"
-              >
-                Démarrer mon projet
-                <ArrowRight className="size-5" />
-              </Link>
-              <Link
-                href="/blog/prix-site-internet-artisan-pme-hautes-alpes"
-                className="inline-flex items-center justify-center gap-2 border-2 border-white/20 hover:border-white/50 text-white font-semibold px-8 py-4 rounded-2xl transition-colors text-sm"
-              >
-                Voir les tarifs détaillés
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Back nav ── */}
-        <div className="max-w-4xl mx-auto px-6 py-8">
-          <Link
-            href="/"
-            className="text-[#239ea0] text-sm font-semibold hover:underline inline-flex items-center gap-1"
-          >
-            ← Retour à l'accueil
-          </Link>
-        </div>
-
-      </div>
+      <CtaBand
+        model="relief"
+        title={`Votre projet à ${page.city} — devis gratuit sous 48 h`}
+        text="Décrivez votre projet en quelques lignes : type de site, nombre de pages, délai souhaité. Je vous réponds avec une estimation claire, sans engagement."
+        secondary={{ href: "/blog/prix-site-internet-artisan-pme-hautes-alpes", label: "Voir les tarifs détaillés" }}
+      />
     </>
   );
 }

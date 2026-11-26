@@ -1,8 +1,9 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
-import ServiceCard from "@/components/ServiceCard";
 import { SERVICES } from "@/lib/services";
+import Model3D from "@/components/site/Model3D";
+import type { ModelKind } from "@/components/site/models";
+import { BrowserFrame, ButtonLink, Check, CtaBand, LinkRows, PageHero, Section, Stats, delay, wrap } from "@/components/site/ui";
 
 export const metadata: Metadata = {
   title: { absolute: "Prestations web Hautes-Alpes : site, e-commerce, SEO" },
@@ -11,110 +12,124 @@ export const metadata: Metadata = {
   openGraph: { title: "Prestations Web & SEO Hautes-Alpes | Face Nord Graphisme", description: "6 prestations web pour développer votre présence en ligne dans les Hautes-Alpes. Devis gratuit sous 48 h.", siteName: "Face Nord Graphisme", locale: "fr_FR", images: [{ url: "/assets/home_intro.png", width: 1200, height: 630, alt: "Face Nord Graphisme - Création de site internet dans les Hautes-Alpes" }] },
 };
 
+// L'objet 3D de chaque prestation, dans l'ordre de la liste
+const MODELS: ModelKind[] = ["ecran", "sac", "boussole", "loupe", "bouclier", "blocs"];
+
 const cities = [
-  { name: "Gap", href: "/villes/gap-hautes-alpes", desc: "Préfecture du 05. Accompagnement des commerces, artisans et professions libérales de la plus grande ville des Hautes-Alpes." },
-  { name: "Briançon", href: "/villes/briancon-hautes-alpes", desc: "Double saisonnalité ski/été. Sites bilingues, réservation directe pour prestataires touristiques et activités de montagne." },
-  { name: "Embrun & Serre-Ponçon", href: "/villes/embrun-serre-poncon", desc: "Capital touristique du lac. Producteurs locaux, hébergements, activités outdoor — vendre en direct sans intermédiaire." },
+  { badge: "Gap", label: "Agence web à Gap", href: "/villes/gap-hautes-alpes", desc: "Préfecture du 05. Accompagnement des commerces, artisans et professions libérales de la plus grande ville des Hautes-Alpes." },
+  { badge: "Briançon", label: "Agence web à Briançon", href: "/villes/briancon-hautes-alpes", desc: "Double saisonnalité ski/été. Sites bilingues, réservation directe pour prestataires touristiques et activités de montagne." },
+  { badge: "Embrun", label: "Agence web à Embrun & Serre-Ponçon", href: "/villes/embrun-serre-poncon", desc: "Capital touristique du lac. Producteurs locaux, hébergements, activités outdoor — vendre en direct sans intermédiaire." },
 ];
 
 export default function PrestationsPage() {
   return (
     <>
-      {/* Hero */}
-      <section className="bg-[#1a1a1a] text-white pt-28 pb-16 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-[#239ea0]/15 text-[#239ea0] text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
-            <MapPin className="size-3.5" />
-            Hautes-Alpes (05)
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold leading-tight tracking-tight mb-6">
-            Prestations web<br />
-            <span className="text-[#239ea0]">pour les entreprises des Hautes-Alpes</span>
-          </h1>
-          <p className="text-gray-300 text-lg leading-relaxed max-w-2xl mx-auto mb-10">
-            Créer votre site, vendre en ligne, moderniser un site vieillissant, être trouvé sur Google et par les IA, ou développer l&apos;outil métier qui vous manque. Choisissez votre situation — je vous réponds sous 48 h, sans engagement.
-          </p>
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 bg-[#239ea0] hover:bg-[#1d8486] text-white font-bold px-8 py-4 rounded-2xl transition-colors"
-          >
-            Devis gratuit sous 48 h
-            <ArrowRight className="size-5" />
-          </Link>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Prestations · Hautes-Alpes (05)"
+        title="Prestations web *pour les entreprises des Hautes-Alpes*"
+        model="relief"
+        lead="Créer votre site, vendre en ligne, moderniser un site vieillissant, être trouvé sur Google et par les IA, ou développer l'outil métier qui vous manque. Choisissez votre situation — je vous réponds sous 48 h, sans engagement."
+        foot={
+          <Stats
+            items={[
+              { value: String(SERVICES.length), label: "Prestations, un seul interlocuteur" },
+              { value: "48 h", label: "Pour recevoir votre devis" },
+              { value: "dès 400 €", label: "Refonte d'un site existant" },
+              { value: "100 %", label: "Le site vous appartient" },
+            ]}
+          />
+        }
+      >
+        <ButtonLink href="/contact">Devis gratuit sous 48 h</ButtonLink>
+        <ButtonLink href="#prestations" ghost>Voir les prestations</ButtonLink>
+      </PageHero>
 
-      {/* Services grid */}
-      <section className="py-20 px-6 bg-[#f4f7f9] dark:bg-[#111111] transition-colors">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SERVICES.map((s) => (
-              <ServiceCard key={s.href} service={s} showExample headingLevel="h2" />
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Sommaire : une ligne par prestation, pour aller droit à sa situation. */}
+      <nav aria-label="Sommaire des prestations" className="border-b border-line">
+        <ol className={`${wrap} flex flex-wrap gap-x-8 gap-y-2 py-5`}>
+          {SERVICES.map((service, index) => (
+            <li key={service.href}>
+              <a href={`#prestation-${index + 1}`} className="fn-mono group flex items-baseline gap-2 text-[11px] uppercase tracking-[.14em] text-soft transition-colors hover:text-accent">
+                <span className="text-accent">{String(index + 1).padStart(2, "0")}</span>
+                {service.navLabel}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
-      {/* City pages */}
-      <section className="py-20 px-6 bg-white dark:bg-[#1a1a1a] transition-colors">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-2xl md:text-3xl font-bold text-[#1a1a1a] dark:text-white mb-3">
-              Nous intervenons dans tout le département 05
-            </h2>
-            <p className="text-[#666] dark:text-[#a1a1aa] text-lg max-w-xl mx-auto">
-              Basés à Embrun, nous accompagnons les entreprises de Gap à Briançon, de Serre-Ponçon à la Vallée de l'Ubaye.
-            </p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {cities.map((c) => (
-              <Link
-                key={c.href}
-                href={c.href}
-                className="block border-2 border-[#e8f5f5] dark:border-white/10 rounded-2xl p-7 hover:border-[#239ea0] hover:shadow-md dark:hover:shadow-none transition-all group"
-              >
-                <div className="flex items-center gap-2 mb-3">
-                  <MapPin className="size-4 text-[#239ea0]" />
-                  <span className="font-bold text-[#1a1a1a] dark:text-white group-hover:text-[#239ea0] transition-colors">
-                    {c.name}
-                  </span>
+      <div id="prestations" className="scroll-mt-10">
+        {SERVICES.map((service, index) => {
+          const flipped = index % 2 === 1;
+          return (
+            <section key={service.href} id={`prestation-${index + 1}`} className="scroll-mt-10 border-b border-line py-20 md:py-28">
+              <div className={`${wrap} grid items-center gap-x-16 gap-y-12 lg:grid-cols-2`}>
+                <div className={flipped ? "lg:order-2" : ""}>
+                  <div className="flex items-end gap-2">
+                    <p data-fill className="fn-display fn-fill fn-fs [--fs:clamp(4.5rem,9vw,8.5rem)] leading-[.8]">
+                      {String(index + 1).padStart(2, "0")}
+                    </p>
+                    <Model3D kind={MODELS[index]} className="-mb-4 size-28 md:size-36" />
+                  </div>
+                  <h2 data-reveal="chars" style={delay(80)} className="fn-display mt-5 fn-fs [--fs:clamp(2.2rem,4vw,3.9rem)]">
+                    {service.title}
+                  </h2>
+                  <p data-reveal={flipped ? "right" : "left"} style={delay(140)} className="mt-6 text-xl font-semibold leading-snug text-ink md:text-2xl">
+                    {service.problem}
+                  </p>
+                  <p data-reveal="focus" style={delay(200)} className="mt-3 max-w-xl text-lg leading-relaxed text-soft">
+                    {service.promise}
+                  </p>
+                  <ul data-reveal style={delay(260)} className="mt-6 space-y-2.5 text-soft">
+                    {service.outcomes.map((outcome) => (
+                      <Check key={outcome}>{outcome}</Check>
+                    ))}
+                  </ul>
+                  <div data-reveal style={delay(320)} className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+                    <ButtonLink href={service.href}>Découvrir</ButtonLink>
+                    <p>
+                      <span className="fn-display text-3xl text-accent">{service.pricingFrom}</span>
+                      {service.tech && <span className="fn-mono ml-4 text-[10px] uppercase tracking-[.14em] text-soft">{service.tech}</span>}
+                    </p>
+                  </div>
                 </div>
-                <p className="text-[#888] dark:text-[#666] text-sm leading-relaxed">{c.desc}</p>
-                <div className="mt-4 text-[#239ea0] text-xs font-bold flex items-center gap-1">
-                  Voir la page locale <ArrowRight className="size-3" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* CTA section */}
-      <section className="bg-[#1a1a1a] text-white py-20 px-6">
-        <div className="max-w-2xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Pas sûr de ce dont vous avez besoin ?
-          </h2>
-          <p className="text-gray-400 text-lg mb-10">
-            Décrivez votre projet en quelques lignes. Je vous réponds en moins de 48 h avec une recommandation et un devis indicatif — sans engagement.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/contact"
-              className="inline-flex items-center justify-center gap-2 bg-[#239ea0] hover:bg-[#1d8486] text-white font-bold px-8 py-4 rounded-2xl transition-colors"
-            >
-              Démarrer mon projet
-              <ArrowRight className="size-5" />
-            </Link>
-            <Link
-              href="/blog"
-              className="inline-flex items-center justify-center gap-2 border-2 border-white/20 hover:border-white/50 text-white font-semibold px-8 py-4 rounded-2xl transition-colors text-sm"
-            >
-              Lire le blog
-            </Link>
-          </div>
-        </div>
-      </section>
+                <div data-reveal={flipped ? "wipe" : "clip"} className={flipped ? "lg:order-1" : ""}>
+                  {service.example ? (
+                    <Link href={service.example.href} className="group block">
+                      <BrowserFrame src={service.example.image} alt={`Exemple de réalisation : ${service.example.title}`} />
+                      <p className="fn-mono mt-4 flex items-center gap-3 text-[11px] uppercase tracking-[.16em] text-soft transition-colors group-hover:text-accent">
+                        <span className="h-px w-8 bg-current" />
+                        Exemple : {service.example.title}
+                        <span aria-hidden="true" className="transition-transform group-hover:translate-x-1.5">→</span>
+                      </p>
+                    </Link>
+                  ) : (
+                    <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-2xl bg-card ring-1 ring-line">
+                      <div className="fn-contours absolute inset-[-30%] opacity-25" />
+                      <Model3D kind={MODELS[index]} className="size-full" />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      <Section
+        label="Sur le terrain"
+        title="J'interviens dans tout le département 05"
+        intro="Basé à Embrun, j'accompagne les entreprises de Gap à Briançon, de Serre-Ponçon à la vallée de l'Ubaye."
+      >
+        <LinkRows items={cities} />
+      </Section>
+
+      <CtaBand
+        title="Pas sûr de ce dont vous avez besoin ?"
+        text="Décrivez votre projet en quelques lignes. Je vous réponds en moins de 48 h avec une recommandation et un devis indicatif — sans engagement."
+        secondary={{ href: "/blog", label: "Lire le blog" }}
+      />
     </>
   );
 }

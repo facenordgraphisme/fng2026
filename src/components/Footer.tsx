@@ -1,11 +1,9 @@
-'use client'
-
 import Link from 'next/link'
-import { MapPin } from 'lucide-react'
 import { SERVICES } from '@/lib/services'
+import { wrap } from './site/ui'
 
 const services = [
-  ...SERVICES.map((sv) => ({ label: sv.navLabel, href: sv.href })),
+  ...SERVICES.map((service) => ({ label: service.navLabel, href: service.href })),
   { label: 'Référencement IA (GEO)', href: '/referencement-ia' },
 ]
 
@@ -15,111 +13,93 @@ const cities = [
   { label: 'Agence web Embrun', href: '/villes/embrun-serre-poncon' },
 ]
 
+const pages = [
+  { label: 'Portfolio', href: '/portfolio' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'À propos', href: '/a-propos' },
+  { label: 'FAQ', href: '/faq' },
+  { label: 'Contact', href: '/contact' },
+]
+
+const PLACES = ['Embrun', 'Gap', 'Briançon', 'Guillestre', 'Serre-Ponçon', 'Queyras', 'Champsaur', 'Vallouise']
+
+const linkClass = 'transition-colors hover:text-[#19f7e0]'
+const headingClass = 'fn-mono mb-5 text-[11px] font-medium uppercase tracking-[.2em] text-[#19f7e0]'
+
 export default function Footer() {
   return (
-    <footer className="bg-white dark:bg-[#111111] border-t border-gray-200 dark:border-white/10 py-16 px-6 mt-32 transition-colors duration-300">
-      <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 text-sm">
+    <footer className="relative border-t border-white/15 bg-[#032a33] text-[#b9dcdc]">
+      {/* Les vallées où je travaille défilent en bandeau. */}
+      <div aria-hidden="true" className="overflow-hidden border-b border-white/15 py-5">
+        <div className="fn-marquee fn-display text-[clamp(2rem,4.5vw,4rem)] text-[#f2fbfb]">
+          {[...PLACES, ...PLACES].map((place, index) => (
+            <span key={index} className="flex items-center whitespace-nowrap">
+              <span className={`px-6 ${index % 2 ? 'font-extralight text-[#19f7e0]' : ''}`}>{place}</span>
+              <span className="size-2 rounded-full bg-[#19f7e0]" />
+            </span>
+          ))}
+        </div>
+      </div>
 
-        {/* Brand */}
-        <div className="lg:col-span-1">
-          <h3 className="text-base font-bold text-[#1a1a1a] dark:text-white mb-3 tracking-wide uppercase">
-            Face Nord Graphisme
-          </h3>
-          <p className="text-gray-500 dark:text-[#a1a1aa] leading-relaxed mb-4">
+      <div className={`${wrap} grid gap-x-10 gap-y-12 py-16 text-sm sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}>
+        <div>
+          <p className="fn-display text-3xl text-[#f2fbfb]">Face Nord Graphisme</p>
+          <p className="mt-4 max-w-xs leading-relaxed">
             Création de sites internet, SEO et identité visuelle pour les artisans et PME des Hautes-Alpes.
           </p>
-          <div className="flex items-center gap-1.5 text-[#239ea0] text-xs font-semibold mb-1">
-            <MapPin className="size-3.5" />
-            Embrun (05) — Département 05
-          </div>
-          <p className="text-gray-400 dark:text-[#666] text-xs">contact@facenordgraphisme.fr</p>
-          <p className="text-gray-400 dark:text-[#666] text-xs">06 51 11 39 28</p>
-        </div>
-
-        {/* Services */}
-        <div>
-          <h4 className="font-semibold text-[#1a1a1a] dark:text-white mb-4 text-xs uppercase tracking-widest">
-            Prestations
-          </h4>
-          <ul className="space-y-2.5">
-            {services.map((s) => (
-              <li key={s.href}>
-                <Link
-                  href={s.href}
-                  className="text-gray-500 dark:text-[#a1a1aa] hover:text-[#239ea0] dark:hover:text-[#239ea0] transition-colors"
-                >
-                  {s.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Cities + Nav */}
-        <div>
-          <h4 className="font-semibold text-[#1a1a1a] dark:text-white mb-4 text-xs uppercase tracking-widest">
-            Zones d'intervention
-          </h4>
-          <ul className="space-y-2.5 mb-6">
-            {cities.map((c) => (
-              <li key={c.href}>
-                <Link
-                  href={c.href}
-                  className="text-gray-500 dark:text-[#a1a1aa] hover:text-[#239ea0] dark:hover:text-[#239ea0] transition-colors"
-                >
-                  {c.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <h4 className="font-semibold text-[#1a1a1a] dark:text-white mb-3 text-xs uppercase tracking-widest">
-            Navigation
-          </h4>
-          <ul className="space-y-2">
-            {[
-              { label: 'Portfolio', href: '/portfolio' },
-              { label: 'Blog', href: '/blog' },
-              { label: 'À propos', href: '/a-propos' },
-              { label: 'Contact', href: '/contact' },
-              { label: 'FAQ', href: '/faq' },
-            ].map((l) => (
-              <li key={l.href}>
-                <Link
-                  href={l.href}
-                  className="text-gray-500 dark:text-[#a1a1aa] hover:text-[#239ea0] dark:hover:text-[#239ea0] transition-colors"
-                >
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* CTA */}
-        <div>
-          <h4 className="font-semibold text-[#1a1a1a] dark:text-white mb-4 text-xs uppercase tracking-widest">
-            Votre projet
-          </h4>
-          <p className="text-gray-500 dark:text-[#a1a1aa] leading-relaxed mb-5">
-            Devis gratuit sous 48 h. Décrivez votre projet et recevez une proposition personnalisée.
+          <p className="fn-mono mt-6 text-[11px] uppercase tracking-[.14em] text-[#19f7e0]">Embrun (05) · 44.56° N, 6.49° E</p>
+          <p className="mt-3">
+            <a href="mailto:contact@facenordgraphisme.fr" className={linkClass}>contact@facenordgraphisme.fr</a>
           </p>
-          <Link
-            href="/contact"
-            className="inline-block bg-[#239ea0] hover:bg-[#1d8486] text-white font-bold text-xs px-5 py-3 rounded-xl transition-colors"
-          >
-            Démarrer mon projet →
-          </Link>
+          <p>
+            <a href="tel:+33651113928" className={linkClass}>06 51 11 39 28</a>
+          </p>
         </div>
+
+        <nav aria-label="Prestations">
+          <h2 className={headingClass}>Prestations</h2>
+          <ul className="space-y-2.5">
+            {services.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className={linkClass}>{item.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Zones d'intervention">
+          <h2 className={headingClass}>Zones d&apos;intervention</h2>
+          <ul className="space-y-2.5">
+            {cities.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className={linkClass}>{item.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Le site">
+          <h2 className={headingClass}>Le site</h2>
+          <ul className="space-y-2.5">
+            {pages.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className={linkClass}>{item.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
 
-      {/* Bottom bar */}
-      <div className="max-w-6xl mx-auto mt-12 pt-8 border-t border-gray-100 dark:border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-400 dark:text-[#666]">
-        <div>&copy; {new Date().getFullYear()} Face Nord Graphisme — Création de site internet Hautes-Alpes · TVA non applicable, article 293 B du CGI</div>
-        <div className="flex flex-wrap gap-4 md:gap-6 justify-center md:justify-end">
-          <Link href="/mentions-legales" className="hover:text-[#239ea0] transition-colors">Mentions légales</Link>
-          <Link href="/politique-de-confidentialite" className="hover:text-[#239ea0] transition-colors">Politique de confidentialité</Link>
-        </div>
+      <div className={`${wrap} flex flex-col gap-3 border-t border-white/15 py-7 text-xs md:flex-row md:items-center md:justify-between`}>
+        <p>&copy; {new Date().getFullYear()} Face Nord Graphisme — Création de site internet Hautes-Alpes · TVA non applicable, article 293 B du CGI</p>
+        <p className="flex flex-wrap gap-x-6 gap-y-1">
+          <Link href="/mentions-legales" className={linkClass}>Mentions légales</Link>
+          <Link href="/politique-de-confidentialite" className={linkClass}>Politique de confidentialité</Link>
+        </p>
       </div>
+      <p className={`${wrap} pb-8 text-[11px] leading-relaxed text-[#b9dcdc]/70`}>
+        Relief RGE ALTI © IGN (licence ouverte Etalab 2.0). Forêts, lacs, routes, bâtiments et noms des sommets © contributeurs OpenStreetMap (ODbL).
+      </p>
     </footer>
   )
 }

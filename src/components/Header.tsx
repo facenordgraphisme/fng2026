@@ -1,224 +1,235 @@
 'use client'
-import { usePathname } from 'next/navigation'
-import Link from 'next/link'
+
+import { useCallback, useRef, useState } from 'react'
 import Image from 'next/image'
-import { useState, useEffect, Fragment, useRef } from 'react'
-import { Menu, X, ChevronLeft, ChevronRight, ChevronDown, Moon, Sun, Home, Info, Briefcase, Image as ImageIcon, FileText, Mail, HelpCircle, Mountain } from 'lucide-react'
-import { useTheme } from '@/components/ThemeProvider'
-import Magnetic from '@/components/Magnetic'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { Home, Info, Briefcase, Image as ImageIcon, FileText, Mail, HelpCircle } from 'lucide-react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { SERVICES } from '@/lib/services'
+import MobileMenu from './site/MobileMenu'
+import { useRidgeMenu, type MenuLink } from './site/ridgeMenu'
 
-interface SidebarProps {
-  isCollapsed?: boolean;
-  onToggleCollapse?: () => void;
-}
+const LINKS: (MenuLink & { icon: React.ReactNode })[] = [
+  { name: 'Accueil', path: '/', icon: <Home size={20} /> },
+  { name: 'À propos', path: '/a-propos', icon: <Info size={20} /> },
+  {
+    name: 'Prestations',
+    path: '/prestations',
+    icon: <Briefcase size={20} />,
+    sublinks: SERVICES.map((service) => ({ name: service.navLabel, path: service.href })),
+  },
+  { name: 'Portfolio', path: '/portfolio', icon: <ImageIcon size={20} /> },
+  { name: 'Blog', path: '/blog', icon: <FileText size={20} /> },
+  { name: 'FAQ', path: '/faq', icon: <HelpCircle size={20} /> },
+  { name: 'Contact', path: '/contact', icon: <Mail size={20} /> },
+]
 
-export function Sidebar({ isCollapsed = false, onToggleCollapse }: SidebarProps) {
+const CITIES = [
+  { name: 'Gap', path: '/villes/gap-hautes-alpes' },
+  { name: 'Embrun', path: '/villes/embrun-serre-poncon' },
+  { name: 'Briançon', path: '/villes/briancon-hautes-alpes' },
+]
+
+const eyebrow = 'fn-mono mb-4 text-[11px] font-medium uppercase tracking-[.2em] text-[#19f7e0]'
+
+export function Sidebar({ overlay = false }: { /** Posée sur la carte 3D : fond translucide. */ overlay?: boolean }) {
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
-  const { theme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const rail = useRef<HTMLDivElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  const close = useCallback(() => setIsOpen(false), [])
+  const isActive = (link: MenuLink) => pathname === link.path || !!link.sublinks?.some((sub) => pathname === sub.path)
 
-  useEffect(() => setMounted(true), [])
-  
-  const [openMenu, setOpenMenu] = useState<string | null>(null)
-  const navRef = useRef<HTMLDivElement>(null)
-  
-  useGSAP(() => {
-    if (mounted) {
-      gsap.fromTo('.nav-item-anim', 
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          stagger: 0.08,
-          ease: 'elastic.out(1, 0.8)',
-          delay: 0.2
-        }
-      );
-    }
-  }, { scope: navRef, dependencies: [mounted, isOpen] });
+  useRidgeMenu({ root, isOpen, onClose: close, button, amplitude: 18 })
 
-  useGSAP(() => {
-    if (openMenu) {
-      gsap.fromTo('.submenu-container', 
-        { height: 0, opacity: 0 },
-        { height: 'auto', opacity: 1, duration: 0.5, ease: 'power3.out' }
-      );
-      gsap.fromTo('.submenu-item',
-        { x: -15, opacity: 0 },
-        { x: 0, opacity: 1, duration: 0.4, stagger: 0.05, ease: 'power2.out', delay: 0.1 }
-      );
-    }
-  }, { dependencies: [openMenu], scope: navRef });
-
-  const links = [
-    { name: 'Accueil', path: '/', icon: <Home size={22} className="min-w-[22px]" /> },
-    { name: 'A propos', path: '/a-propos', icon: <Info size={22} className="min-w-[22px]" /> },
-    { 
-      name: 'Prestations', 
-      path: '/prestations', 
-      icon: <Briefcase size={22} className="min-w-[22px]" />,
-      sublinks: SERVICES.map((sv) => ({ name: sv.navLabel, path: sv.href })),
+  // Les éléments de la barre arrivent l'un après l'autre au chargement.
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      gsap.from('[data-rail-item]', { x: -18, autoAlpha: 0, duration: 0.7, stagger: 0.06, ease: 'expo.out', delay: 0.2 })
     },
-    { name: 'Portfolio', path: '/portfolio', icon: <ImageIcon size={22} className="min-w-[22px]" /> },
-    { name: 'Blog', path: '/blog', icon: <FileText size={22} className="min-w-[22px]" /> },
-    { name: 'FAQ', path: '/faq', icon: <HelpCircle size={22} className="min-w-[22px]" /> },
-    { name: 'Contact', path: '/contact', icon: <Mail size={22} className="min-w-[22px]" /> },
-  ]
+    { scope: rail },
+  )
 
   return (
     <>
-      {/* Mobile Top Bar */}
-      <div className="md:hidden fixed top-0 left-0 w-full h-20 bg-white dark:bg-[#111111] z-50 flex items-center justify-between px-6 shadow-sm border-b border-gray-100 dark:border-white/10 transition-colors duration-300">
-        <div className="absolute left-1/2 -translate-x-1/2">
-          <Link href="/">
-            <div className="relative h-10 w-32">
-               <Image src="/assets/logo.png" fill sizes="150px" className="object-contain dark:invert" alt="Logo Face Nord Graphisme - Création de site web Embrun" priority />
-            </div>
-          </Link>
-        </div>
-        <div className="flex-1" />
-        <button onClick={() => setIsOpen(!isOpen)} className="text-[#1a1a1a] dark:text-white p-2 bg-gray-50 dark:bg-white/5 rounded-lg transition-colors z-10" data-magnetic="true">
-          {isOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
-      </div>
+      <MobileMenu links={LINKS} />
 
-      {/* Desktop Sidebar & Mobile Drawer */}
-      <div className={`fixed inset-y-0 left-0 z-40 bg-white dark:bg-[#111111] shadow-[0_0_40px_rgba(0,0,0,0.03)] transform transition-transform duration-300 ease-in-out flex flex-col border-r border-gray-100 dark:border-white/10
-        ${isOpen ? 'translate-x-0 w-72' : '-translate-x-full md:translate-x-0'} 
-        ${isCollapsed ? 'md:w-24' : 'md:w-72'}`}>
-        
-        {/* Toggle Collapse Button for Desktop */}
-        {onToggleCollapse && (
-          <div className="hidden md:flex absolute -right-4 top-8 z-50">
-            <button 
-              onClick={onToggleCollapse} 
-              className="bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-white/10 text-[#666666] dark:text-[#a1a1aa] hover:text-[#239ea0] dark:hover:text-[#239ea0] rounded-full p-1.5 shadow-sm transition-colors"
-            >
-              {isCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-            </button>
+      <div ref={root} className="max-md:hidden">
+        {/* La barre fine, toujours visible : logo, bouton du menu et raccourcis. */}
+        <div
+          ref={rail}
+          className={`fixed inset-y-0 left-0 z-50 flex w-24 flex-col items-center border-r border-white/10 py-8 transition-colors duration-500 ${
+            overlay && !isOpen ? 'bg-[#03303a]/75 backdrop-blur-md' : 'bg-[#032a33]'
+          }`}
+        >
+          {/* L'entrée anime le conteneur, le survol anime le lien : les deux transformations ne se gênent pas. */}
+          <div data-rail-item>
+            <Link href="/" onClick={close} className="relative block h-12 w-16 transition-transform duration-300 hover:scale-105">
+              <Image src="/assets/logo.png" fill sizes="80px" className="object-contain dark:invert" alt="Logo Face Nord Graphisme - Agence web Hautes-Alpes" priority />
+            </Link>
           </div>
-        )}
 
-        <div className={`p-8 md:p-12 flex flex-col items-center ${isCollapsed ? 'md:px-4 md:pt-14' : ''}`}>
-           <Link href="/">
-            {isCollapsed ? (
-                <div className="hidden md:flex relative w-16 h-12 items-center justify-center mx-auto transition-transform duration-300 hover:scale-105">
-                   <Image src="/assets/logo.png" fill sizes="150px" className="object-contain dark:invert transition-all" alt="Logo Face Nord Graphisme - Agence web Hautes-Alpes" priority />
-                </div>
-            ) : (
-              <div className="relative w-48 h-20 transition-transform duration-300 hover:scale-105">
-                 <Image src="/assets/logo.png" fill sizes="150px" className="object-contain object-center dark:invert transition-all" alt="Logo Face Nord Graphisme" priority />
-              </div>
-            )}
-            <div className={`md:hidden relative w-48 h-20 ${isCollapsed ? 'hidden' : 'block'}`}>
-               <Image src="/assets/logo.png" fill sizes="150px" className="object-contain object-center dark:invert transition-all" alt="Logo Face Nord Graphisme" priority />
-            </div>
-          </Link>
-        </div>
-
-        <nav ref={navRef} className={`flex-grow flex flex-col justify-center gap-2 ${isCollapsed ? 'px-4' : 'px-8'} mt-10 md:mt-0 overflow-y-auto`}>
-          {links.map((link) => {
-            const isActive = pathname === link.path || (link.sublinks && link.sublinks.some(sub => pathname === sub.path));
-            return (
-              <Fragment key={link.path}>
-                <div className="w-full nav-item-anim opacity-0">
-                  <div className="relative w-full flex">
-                    {/* Active Indicator Bar */}
-                    {!isCollapsed && isActive && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-8 bg-[#239ea0] rounded-r-full z-10" />
-                    )}
-                    
-                    <Link 
-                      href={link.path}
-                      onClick={() => { if (!link.sublinks) setIsOpen(false) }}
-                      className={`group flex items-center gap-4 py-3.5 rounded-xl transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] capitalize w-full
-                        ${isCollapsed ? 'justify-center' : 'pl-8 pr-10'} 
-                        ${isActive 
-                          ? (isCollapsed ? 'bg-[#239ea0] text-white shadow-lg' : 'text-[#239ea0] font-black bg-[#239ea0]/10') 
-                          : (isCollapsed ? 'text-[#666666] dark:text-[#a1a1aa] hover:bg-gray-100 dark:hover:bg-white/10' : 'text-[#666666] dark:text-[#a1a1aa] font-medium hover:text-[#239ea0] hover:bg-[#239ea0]/5 hover:translate-x-2')
-                        }
-                      `}
-                      title={isCollapsed ? link.name : undefined}
-                    >
-                      <div className={`transition-all duration-300 group-hover:scale-125 ${isCollapsed && isActive ? 'text-white' : (isActive ? 'text-[#239ea0]' : 'text-gray-400 group-hover:text-[#239ea0]')}`}>
-                        {link.icon}
-                      </div>
-                      {!isCollapsed && <span className="whitespace-nowrap tracking-wider">{link.name}</span>}
-                    </Link>
-                    {link.sublinks && !isCollapsed && (
-                      <button 
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setOpenMenu(openMenu === link.name ? null : link.name);
-                        }}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 z-10"
-                        aria-label="Toggle submenu"
-                      >
-                        <ChevronDown size={18} className={`transition-transform duration-300 ${openMenu === link.name ? 'rotate-180' : ''}`} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-                {link.sublinks && openMenu === link.name && !isCollapsed && (
-                  <div className="submenu-container overflow-hidden">
-                    <div className="flex flex-col gap-1 mt-1 ml-14 border-l-2 border-[#239ea0]/20 pl-4 py-2">
-                      {link.sublinks.map((sub, i) => (
-                        <Link
-                          key={i}
-                          href={sub.path}
-                          onClick={() => setIsOpen(false)}
-                          className={`submenu-item py-2.5 text-[13px] font-bold transition-all hover:pl-2 hover:text-[#239ea0] ${
-                            pathname === sub.path 
-                              ? 'text-[#239ea0]' 
-                              : 'text-[#666666] dark:text-[#a1a1aa]'
-                          }`}
-                        >
-                          {sub.name}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </Fragment>
-            );
-          })}
-        </nav>
-
-        <div className={`p-8 flex flex-col gap-6 text-[#666666] dark:text-[#a1a1aa] ${isCollapsed ? 'items-center px-4' : ''}`}>
-          {/* Theme Toggle */}
-          <button 
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            className={`flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group ${isCollapsed ? 'justify-center w-full h-12' : 'w-full'}`}
-            title={isCollapsed ? "Changer le thème" : undefined}
+          <button
+            ref={button}
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-expanded={isOpen}
+            aria-controls="menu-ordinateur"
+            aria-label={isOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            data-open={isOpen || undefined}
+            data-rail-item
+            className="group mt-10 flex flex-col items-center gap-2.5 text-white"
           >
-            <div className="transition-transform duration-300 group-hover:rotate-12">
-              {mounted ? (theme === 'dark' ? <Moon size={22} className="min-w-[22px]" /> : <Sun size={22} className="min-w-[22px]" />) : <div className="w-[22px] h-[22px]" />}
-            </div>
-            {!isCollapsed && <span className="font-medium text-[15px] whitespace-nowrap">{mounted ? (theme === 'dark' ? 'Mode Sombre' : 'Mode Clair') : 'Thème'}</span>}
+            <span className="flex size-12 flex-col items-center justify-center gap-[6px] rounded-full border border-white/25 transition-colors duration-300 group-hover:border-[#19f7e0] group-data-[open]:border-[#19f7e0] group-data-[open]:bg-[#19f7e0] group-data-[open]:text-[#03303a]">
+              <span className="h-0.5 w-5 rounded-full bg-current transition-transform duration-500 ease-[cubic-bezier(.7,0,.2,1)] group-data-[open]:translate-y-2 group-data-[open]:rotate-45" />
+              <span className="h-0.5 w-3.5 rounded-full bg-current transition-[transform,opacity,width] duration-300 group-hover:w-5 group-data-[open]:scale-x-0 group-data-[open]:opacity-0" />
+              <span className="h-0.5 w-5 rounded-full bg-current transition-transform duration-500 ease-[cubic-bezier(.7,0,.2,1)] group-data-[open]:-translate-y-2 group-data-[open]:-rotate-45" />
+            </span>
+            <span className="fn-mono text-[10px] uppercase tracking-[.2em] text-[#b9dcdc] transition-colors group-hover:text-[#19f7e0]">
+              {isOpen ? 'Fermer' : 'Menu'}
+            </span>
           </button>
 
-          {/* Socials */}
-          <div className={`flex gap-4 ${isCollapsed ? 'flex-col items-center' : ''}`}>
-            <a href="#" className="flex hover:text-[#239ea0] dark:hover:text-white transition-[background-color,color] p-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg" aria-label="Facebook">
-              <svg className="w-5 h-5 pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" /></svg>
-            </a>
-            <a href="#" className="flex hover:text-[#239ea0] dark:hover:text-white transition-[background-color,color] p-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg" aria-label="Instagram">
-              <svg className="w-5 h-5 pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path fillRule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z" clipRule="evenodd" /></svg>
-            </a>
+          {/* Les raccourcis s'effacent quand le menu ouvert les montre en grand. */}
+          <nav
+            aria-label="Raccourcis"
+            inert={isOpen}
+            className={`my-auto flex flex-col gap-1.5 transition-opacity duration-300 ${isOpen ? 'opacity-0' : 'opacity-100'}`}
+          >
+            {LINKS.map((link) => {
+              const active = isActive(link)
+              return (
+                <Link
+                  key={link.path}
+                  href={link.path}
+                  data-rail-item
+                  aria-label={link.name}
+                  aria-current={pathname === link.path ? 'page' : undefined}
+                  className={`group relative flex size-12 items-center justify-center rounded-full transition-colors duration-300 ${
+                    active ? 'bg-[#19f7e0] text-[#03303a]' : 'text-[#b9dcdc] hover:bg-white/10 hover:text-[#19f7e0]'
+                  }`}
+                >
+                  {link.icon}
+                  <span className="pointer-events-none absolute left-full ml-4 -translate-x-2 whitespace-nowrap rounded-full bg-[#19f7e0] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[.12em] text-[#03303a] opacity-0 shadow-[0_6px_24px_rgba(3,48,58,.45)] transition-[opacity,transform] duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+                    {link.name}
+                  </span>
+                </Link>
+              )
+            })}
+          </nav>
+
+          <p data-rail-item aria-hidden="true" className="fn-mono rotate-180 text-[10px] uppercase tracking-[.2em] text-[#b9dcdc]/70 [writing-mode:vertical-rl]">
+            Embrun · 05
+          </p>
+        </div>
+
+        {/* La chaîne lointaine, plus claire, qui précède le panneau. */}
+        <div data-menu-back aria-hidden="true" className="invisible fixed inset-0 z-40 bg-[#0b6670]" />
+
+        <div
+          id="menu-ordinateur"
+          data-menu-panel
+          inert={!isOpen}
+          className="invisible fixed inset-0 z-40 overflow-y-auto bg-[#03303a] pl-24 text-[#f2fbfb]"
+        >
+          <div data-menu-contours aria-hidden="true" className="fn-contours pointer-events-none fixed inset-0 opacity-0 [--fn-accent:rgba(25,247,224,.12)]" />
+
+          <div className="relative mx-auto grid min-h-full max-w-[1500px] grid-cols-12 content-center gap-x-10 px-[6vw] py-[8vh]">
+            <p data-menu-foot className="fn-mono col-span-12 mb-[4vh] flex items-center gap-3 text-[11px] uppercase tracking-[.2em] text-[#b9dcdc]">
+              <span className="h-px w-8 bg-current" />
+              Échap pour fermer
+            </p>
+
+            <nav aria-label="Menu principal" className="group/nav col-span-7 self-center">
+              <ul>
+                {LINKS.map((link, index) => {
+                  const active = isActive(link)
+                  return (
+                    <li key={link.path} className="relative overflow-hidden">
+                      <span data-menu-rule aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px origin-left bg-white/15" />
+                      <div data-menu-line>
+                        <Link
+                          href={link.path}
+                          onClick={close}
+                          aria-current={pathname === link.path ? 'page' : undefined}
+                          className={`group flex items-baseline gap-6 py-[1.1vh] transition-[opacity,color] duration-300 group-hover/nav:opacity-35 hover:!opacity-100 focus-visible:!opacity-100 ${active ? 'text-[#19f7e0]' : ''}`}
+                        >
+                          <span className="fn-mono w-6 shrink-0 text-xs text-[#19f7e0]">{String(index + 1).padStart(2, '0')}</span>
+                          <span className="fn-display text-[clamp(2.4rem,min(5.2vw,8vh),5.4rem)] uppercase leading-none transition-[transform,color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:translate-x-5 group-hover:text-[#19f7e0]">
+                            {link.name}
+                          </span>
+                          <span aria-hidden="true" className="ml-auto -translate-x-6 self-center text-3xl text-[#19f7e0] opacity-0 transition-[opacity,transform] duration-500 group-hover:translate-x-0 group-hover:opacity-100">
+                            →
+                          </span>
+                        </Link>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </nav>
+
+            <div className="col-span-4 col-start-9 flex flex-col justify-center gap-10 self-center text-[#b9dcdc]">
+              <nav aria-label="Prestations">
+                <h2 data-menu-foot className={eyebrow}>Prestations</h2>
+                <ul className="space-y-0.5">
+                  {SERVICES.map((service, index) => (
+                    <li key={service.href} data-menu-foot>
+                      <Link
+                        href={service.href}
+                        onClick={close}
+                        className={`group flex items-baseline gap-3 py-1 text-lg transition-colors hover:text-[#19f7e0] ${pathname === service.href ? 'text-[#19f7e0]' : 'text-[#f2fbfb]'}`}
+                      >
+                        <span className="fn-mono text-[10px] text-[#b9dcdc]/70">{String(index + 1).padStart(2, '0')}</span>
+                        <span className="transition-transform duration-300 group-hover:translate-x-1.5">{service.navLabel}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              <nav aria-label="Zones d'intervention">
+                <h2 data-menu-foot className={eyebrow}>Où je travaille</h2>
+                <ul data-menu-foot className="flex flex-wrap gap-2">
+                  {CITIES.map((city) => (
+                    <li key={city.path}>
+                      <Link
+                        href={city.path}
+                        onClick={close}
+                        className="block rounded-full border border-white/25 px-4 py-2 text-sm text-[#f2fbfb] transition-colors hover:border-[#19f7e0] hover:bg-[#19f7e0] hover:text-[#03303a]"
+                      >
+                        {city.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              <div className="text-sm">
+                <p data-menu-foot className="fn-mono mb-3 text-[11px] uppercase tracking-[.14em] text-[#19f7e0]">Embrun (05) · 44.56° N, 6.49° E</p>
+                <p data-menu-foot>
+                  <a href="mailto:contact@facenordgraphisme.fr" className="transition-colors hover:text-[#19f7e0]">contact@facenordgraphisme.fr</a>
+                </p>
+                <p data-menu-foot>
+                  <a href="tel:+33651113928" className="transition-colors hover:text-[#19f7e0]">06 51 11 39 28</a>
+                </p>
+                <Link
+                  data-menu-foot
+                  href="/contact"
+                  onClick={close}
+                  className="mt-6 inline-block rounded-full bg-[#19f7e0] px-7 py-3.5 text-sm font-semibold uppercase tracking-[.08em] text-[#03303a] transition-colors hover:bg-white"
+                >
+                  Demander un devis
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      
-      {/* Mobile Overlay */}
-      <div
-        className={`md:hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-30 transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-        onClick={() => setIsOpen(false)}
-      />
     </>
   )
 }

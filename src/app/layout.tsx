@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { Nunito, Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
+import { Big_Shoulders, IBM_Plex_Mono, Instrument_Sans, Nunito, Outfit, Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import LayoutWrapper from "@/components/LayoutWrapper";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import SmoothScroll from "@/components/SmoothScroll";
-import CustomCursor from "@/components/CustomCursor";
 
 const nunito = Nunito({ 
   subsets: ["latin"], 
@@ -17,6 +16,14 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700", "800"],
   variable: '--font-jakarta'
 });
+
+// Les trois familles du nouveau design : affiche, repères, texte courant.
+const display = Big_Shoulders({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-ecrins-display" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-ecrins-mono" });
+const body = Instrument_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-ecrins-body" });
+
+// La police des titres des pages.
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -86,8 +93,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={`scroll-smooth ${nunito.variable} ${jakarta.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={`dark ${nunito.variable} ${jakarta.variable} ${display.variable} ${mono.variable} ${body.variable} ${outfit.variable}`} suppressHydrationWarning>
       <head>
+        {/* Les apparitions au défilement ne cachent le contenu que si le script tourne. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         {/* Le rideau d'accueil (ordinateur uniquement) n'est joué qu'une fois par session. */}
         <script
           dangerouslySetInnerHTML={{
@@ -181,10 +190,9 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`antialiased min-h-screen flex flex-col md:flex-row transition-colors duration-300 font-sans ${playfair.variable}`}>
+      <body className={`antialiased min-h-screen flex flex-col md:flex-row ${playfair.variable}`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <SmoothScroll>
-            <CustomCursor />
             <LayoutWrapper>
               {children}
             </LayoutWrapper>

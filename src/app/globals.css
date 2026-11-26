@@ -2,29 +2,125 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --color-foreground: #1a1a1a;
-  --color-background: #ffffff;
+/* Les couleurs des pages passent par des jetons : la page change de teinte pendant qu'on la descend. */
+@theme inline {
+  --color-ink: var(--fn-ink);
+  --color-soft: var(--fn-soft);
+  --color-accent: var(--fn-accent);
+  --color-line: var(--fn-line);
+  --color-card: var(--fn-card);
+  --color-paper: var(--fn-paper);
+  --color-glow: var(--fn-glow);
 }
 
-.dark {
-  --color-foreground: #ffffff;
-  --color-background: #111111;
+:root {
+  --fn-deep: #03303a;
+  --fn-night: #053f4c;
+  --fn-ice: #f2fbfb;
+  --fn-mist: #b9dcdc;
+  --fn-glow: #19f7e0;
+  /* Par défaut (accueil, carte, pied de page) : la nuit turquoise. */
+  --fn-ink: var(--fn-ice);
+  --fn-soft: var(--fn-mist);
+  --fn-accent: var(--fn-glow);
+  --fn-line: rgb(255 255 255 / 0.18);
+  --fn-line-strong: rgb(185 220 220 / 0.6);
+  --fn-card: #04262e;
+  --fn-paper: #06404c;
+  --color-foreground: var(--fn-ice);
+  --color-background: var(--fn-deep);
+  /* Avancement du défilement, de 0 à 1, tenu à jour par le moteur d'animations. */
+  --p: 0;
+
+  /* La police des titres : Outfit, en jouant sur la graisse. */
+  --fn-title: var(--font-outfit), Arial, sans-serif;
+  --fn-title-weight: 800;
+  --fn-title-thin: 200;
+  --fn-title-track: -0.04em;
+  --fn-title-lh: 0.95;
+  --fn-title-scale: 0.92;
+}
+
+html {
+  background-color: var(--fn-deep);
+  color-scheme: dark;
 }
 
 body {
   color: var(--color-foreground);
   background-color: var(--color-background);
-  font-family: var(--font-nunito), Arial, sans-serif;
-  transition: background-color 0.4s ease, color 0.4s ease;
+  font-family: var(--font-ecrins-body), var(--font-nunito), Arial, sans-serif;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-jakarta), Arial, sans-serif !important;
+/* ── Pages intérieures : du blanc au turquoise vif, à mesure qu'on descend. ── */
+.fn-light {
+  --fn-ink: #03303a;
+  --fn-soft: #35585f;
+  /* Un seul accent, assez sombre pour tenir sur le blanc du début comme sur le turquoise de la fin :
+     le faire varier obligeait à recalculer toute la page pendant le défilement. */
+  --fn-accent: #057f7b;
+  --fn-line: rgb(3 48 58 / 0.16);
+  --fn-line-strong: rgb(3 48 58 / 0.45);
+  --fn-card: rgb(255 255 255 / 0.66);
+  --fn-paper: #ffffff;
+  color: var(--fn-ink);
+  color-scheme: light;
+  /* les éléments qui arrivent de côté ne doivent pas élargir la page */
+  overflow-x: clip;
+}
+/* Le fond. --p n'est posé que sur cet élément, par paliers, et une transition lisse le passage :
+   le reste de la page n'a rien à recalculer pendant le défilement. */
+.fn-atmo {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: color-mix(in oklab, #ffffff, var(--fn-glow) calc(var(--p) * var(--p) * 100%));
+  transition: background-color 0.7s linear;
+}
+/* Les taches de lumière sont de simples dégradés, déplacés par le processeur graphique :
+   turquoise sur le blanc du début (i), blanches sur le turquoise de la fin (b). */
+.fn-atmo i,
+.fn-atmo b {
+  position: absolute;
+  border-radius: 50%;
+  animation: fn-blob 26s ease-in-out infinite alternate;
+  will-change: transform;
+  transition: opacity 0.7s linear;
+}
+.fn-atmo i {
+  background: radial-gradient(closest-side, rgb(25 247 224 / 0.5), rgb(25 247 224 / 0.22) 45%, transparent);
+  opacity: calc(1 - var(--p));
+}
+.fn-atmo b {
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.3) 45%, transparent);
+  opacity: var(--p);
+}
+.fn-atmo :nth-child(3n + 1) { width: 62vw; height: 62vw; left: 48%; top: -24%; }
+.fn-atmo :nth-child(3n + 2) { width: 46vw; height: 46vw; left: -14%; top: 38%; animation-duration: 34s; animation-delay: -9s; }
+.fn-atmo :nth-child(3n) { width: 38vw; height: 38vw; left: 40%; top: 62%; animation-duration: 21s; animation-delay: -4s; }
+@keyframes fn-blob {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(7vw, 5vh, 0) scale(1.18); }
+  100% { transform: translate3d(-5vw, -6vh, 0) scale(0.92); }
+}
+/* Le fil du défilement, tout en haut : le moteur écrit directement sa transformation. */
+.fn-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 3px;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: var(--fn-ink);
+  pointer-events: none;
+  will-change: transform;
 }
 
-.text-balance {
-  text-wrap: balance;
+::selection {
+  background: var(--fn-glow);
+  color: var(--fn-deep);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -39,9 +135,278 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-playfair), serif !important;
 }
 
-.dark .bg-clip-text {
-  filter: drop-shadow(0 0 10px rgba(35, 158, 160, 0.2));
+/* ── Le vocabulaire des pages ───────────────────────────────────────────── */
+
+.fn-display {
+  font-family: var(--fn-title) !important;
+  font-weight: var(--fn-title-weight);
+  line-height: var(--fn-title-lh);
+  letter-spacing: var(--fn-title-track);
+  text-wrap: balance;
 }
+/* La taille demandée est corrigée de la largeur de la police. */
+.fn-fs {
+  font-size: calc(var(--fs) * var(--fn-title-scale));
+}
+/* Le mot d'accent joue sur la graisse autant que sur la couleur. */
+.fn-accent-word {
+  color: var(--fn-accent);
+  font-weight: var(--fn-title-thin);
+}
+
+.fn-mono {
+  font-family: var(--font-ecrins-mono), ui-monospace, monospace !important;
+}
+
+.fn-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-ecrins-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.fn-eyebrow i {
+  display: block;
+  width: 2rem;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+}
+
+.fn-btn,
+.fn-btn-ghost {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 0.95rem 1.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.4s, border-color 0.4s;
+  /* --tx / --ty : l'attraction du curseur, posée par le moteur d'animations */
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0);
+}
+/* Au survol, une vague monte du bas et change la couleur du bouton. */
+.fn-btn::before,
+.fn-btn-ghost::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  transform: translateY(102%);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fn-btn:hover::before,
+.fn-btn-ghost:hover::before {
+  transform: none;
+  border-radius: 0;
+}
+.fn-btn {
+  background: var(--fn-ink);
+  color: var(--fn-paper);
+}
+.fn-btn::before {
+  background: var(--fn-glow);
+}
+.fn-btn:hover {
+  color: var(--fn-deep);
+}
+.fn-btn-ghost {
+  border: 1px solid var(--fn-line-strong);
+  color: var(--fn-ink);
+}
+.fn-btn-ghost::before {
+  background: var(--fn-ink);
+}
+.fn-btn-ghost:hover {
+  color: var(--fn-paper);
+  border-color: var(--fn-ink);
+}
+.fn-btn > span[aria-hidden],
+.fn-btn-ghost > span[aria-hidden] {
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fn-btn:hover > span[aria-hidden],
+.fn-btn-ghost:hover > span[aria-hidden] {
+  transform: translateX(5px);
+}
+
+/* Le décor : les vraies courbes de niveau de la Barre des Écrins. */
+.fn-contours {
+  background-color: var(--fn-accent);
+  -webkit-mask: url(/terrain/courbes.svg) center / cover no-repeat;
+  mask: url(/terrain/courbes.svg) center / cover no-repeat;
+}
+
+/* Carte qui suit le curseur d'un halo (--sx / --sy posés par le moteur). */
+.fn-spot {
+  background-image: radial-gradient(22rem circle at var(--sx, 50%) var(--sy, -40%), color-mix(in oklab, var(--fn-glow), transparent 55%), transparent 70%);
+}
+
+/* Texte long venu de Sanity. */
+.fn-prose h2 {
+  font-family: var(--fn-title) !important;
+  font-weight: var(--fn-title-weight);
+  letter-spacing: var(--fn-title-track);
+  line-height: 1;
+  font-size: calc(clamp(1.9rem, 3.2vw, 2.9rem) * var(--fn-title-scale));
+  margin: 3.5rem 0 1.25rem;
+  text-wrap: balance;
+}
+.fn-prose h3 {
+  font-family: var(--font-ecrins-body), sans-serif !important;
+  font-weight: 600;
+  font-size: 1.35rem;
+  margin: 2.25rem 0 0.75rem;
+}
+.fn-prose p {
+  color: var(--fn-soft);
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  margin-bottom: 1.25rem;
+}
+.fn-prose a {
+  color: var(--fn-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fn-prose strong {
+  color: var(--fn-ink);
+}
+.fn-prose blockquote {
+  border-left: 2px solid var(--fn-accent);
+  padding: 0.25rem 0 0.25rem 1.5rem;
+  margin: 2rem 0;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: var(--fn-ink);
+}
+
+/* ── Mouvement ───────────────────────────────────────────────────────────── */
+
+/* Apparitions au défilement : chaque type d'élément a la sienne. Sans JavaScript, tout reste visible. */
+html.js .fn-light [data-reveal] {
+  transition-property: opacity, transform, clip-path, filter;
+  transition-duration: 1s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--d, 0ms);
+}
+html.js .fn-light [data-reveal=""]:not([data-in]),
+html.js .fn-light [data-reveal="up"]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(36px);
+}
+/* rideau qui se lève */
+html.js .fn-light [data-reveal="clip"] { transition-duration: 1.2s; transition-timing-function: cubic-bezier(0.76, 0, 0.24, 1); }
+html.js .fn-light [data-reveal="clip"]:not([data-in]) { clip-path: inset(0 0 100% 0); transform: scale(1.06); }
+html.js .fn-light [data-reveal="clip"][data-in] { clip-path: inset(0 0 0 0); }
+/* rideau qui s'ouvre de côté */
+html.js .fn-light [data-reveal="wipe"] { transition-duration: 1.2s; transition-timing-function: cubic-bezier(0.76, 0, 0.24, 1); }
+html.js .fn-light [data-reveal="wipe"]:not([data-in]) { clip-path: inset(0 100% 0 0); }
+html.js .fn-light [data-reveal="wipe"][data-in] { clip-path: inset(0 0 0 0); }
+/* trait qui se tire */
+html.js .fn-light [data-reveal="rule"] { transform-origin: left; transition-duration: 1.2s; transition-timing-function: cubic-bezier(0.76, 0, 0.24, 1); }
+html.js .fn-light [data-reveal="rule"]:not([data-in]) { transform: scaleX(0); }
+/* volet qui se rabat, en perspective */
+html.js .fn-light [data-reveal="flip"] { transform-origin: 50% 0; }
+html.js .fn-light [data-reveal="flip"]:not([data-in]) { opacity: 0; transform: perspective(900px) rotateX(-62deg) translateY(20px); }
+/* mise au point */
+html.js .fn-light [data-reveal="focus"]:not([data-in]) { opacity: 0; filter: blur(8px); transform: scale(0.94); }
+/* glissé depuis la gauche ou la droite, légèrement penché */
+html.js .fn-light [data-reveal="left"]:not([data-in]) { opacity: 0; transform: translateX(-90px) skewX(8deg); }
+html.js .fn-light [data-reveal="right"]:not([data-in]) { opacity: 0; transform: translateX(90px) skewX(-8deg); }
+/* surgit avec rebond */
+html.js .fn-light [data-reveal="pop"] { transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); transition-duration: 0.8s; }
+html.js .fn-light [data-reveal="pop"]:not([data-in]) { opacity: 0; transform: scale(0.4) rotate(-8deg); }
+
+/* Titres de section : les lettres tombent en place une à une, chacune depuis son propre écart. */
+html.js .fn-light [data-reveal="chars"] .fn-char {
+  display: inline-block;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s;
+  transition-delay: calc(var(--d, 0ms) + var(--i) * 22ms);
+}
+html.js .fn-light [data-reveal="chars"]:not([data-in]) .fn-char {
+  opacity: 0;
+  transform: translate(calc(var(--rx) * 1em), calc(0.5em + var(--ry) * 1em)) rotate(calc(var(--rr) * 50deg)) scale(0.6);
+}
+.fn-charword {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* Titres de tête : les mots montent derrière leur cache. */
+.fn-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  /* de la place pour les accents et les jambages, que le cache couperait */
+  padding: 0.32em 0.04em 0.12em;
+  margin: -0.32em -0.04em -0.12em;
+}
+.fn-word > span {
+  display: inline-block;
+  transform: translateY(115%) rotate(6deg);
+  transform-origin: left bottom;
+  animation: fn-word-up 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(0.1s + var(--i) * 0.06s);
+}
+@keyframes fn-word-up {
+  to { transform: none; }
+}
+
+/* Grands chiffres en contour qui se remplissent en traversant l'écran (--f posé par le moteur). */
+.fn-fill {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--fn-accent);
+  background: linear-gradient(to top, var(--fn-accent) calc(var(--f, 0) * 100%), transparent 0);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.fn-marquee {
+  display: flex;
+  width: max-content;
+  animation: fn-marquee var(--speed, 38s) linear infinite;
+}
+.fn-marquee:hover {
+  animation-play-state: paused;
+}
+@keyframes fn-marquee {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .fn-light [data-reveal],
+  html.js .fn-light [data-reveal] .fn-char {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  .fn-word > span {
+    transform: none;
+    animation: none;
+  }
+  .fn-marquee,
+  .fn-atmo i,
+  .fn-atmo b {
+    animation: none;
+  }
+}
+
+/* Les articles du blog gardent leur page claire. */
+.bg-white { color: #1a1a1a; }
 
 /* Rideau d'accueil : CSS seul, ordinateur uniquement, une fois par session. */
 .fn-curtain { animation: fn-curtain-end 0s linear 1.5s forwards; }
