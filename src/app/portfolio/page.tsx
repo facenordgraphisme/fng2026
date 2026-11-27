@@ -63,7 +63,6 @@ export default async function PortfolioPage() {
 
       <PageHero
         eyebrow="Réalisations"
-        model="ecran"
         modelImage={indexed[0]?.image ? `/_next/image?url=${encodeURIComponent(indexed[0].image)}&w=828&q=75` : undefined}
         title="Mon *portfolio*"
         lead="Sites web sur-mesure pour des entreprises locales des Hautes-Alpes et du Verdon — restaurants, prestataires outdoor, agriculture, événementiel."

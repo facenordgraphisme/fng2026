@@ -276,24 +276,22 @@ export function FaqList({ items }: { items: { q: string; a: string }[] }) {
   )
 }
 
-/** Dernier écran d'une page : une phrase, deux portes, et un objet 3D. */
+/** Dernier écran d'une page : une phrase et deux portes. */
 export function CtaBand({
   title,
   text,
   primary = { href: '/contact', label: 'Démarrer mon projet' },
   secondary,
-  model = 'avion',
 }: {
   title: string
   text?: ReactNode
   primary?: { href: string; label: string }
   secondary?: { href: string; label: string }
-  model?: ModelKind
 }) {
   return (
     <section className="relative isolate overflow-hidden">
       <ContourField dim />
-      <div className={`${wrap} relative grid items-center gap-8 py-24 md:py-36 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,.7fr)]`}>
+      <div className={`${wrap} relative py-24 md:py-36`}>
         <div>
           <Eyebrow className="mb-6 text-accent">Votre projet</Eyebrow>
           <h2 data-reveal="chars" className="fn-display fn-fs max-w-[16ch] [--fs:clamp(2.8rem,6.4vw,6.6rem)]">
@@ -313,7 +311,6 @@ export function CtaBand({
             )}
           </div>
         </div>
-        <Model3D kind={model} className="aspect-square w-full max-lg:hidden" />
       </div>
     </section>
   )

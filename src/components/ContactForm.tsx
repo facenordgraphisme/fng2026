@@ -9,10 +9,11 @@ const initialState = {
   message: '',
 }
 
-const labelClass = 'fn-mono mb-2 block text-[11px] uppercase tracking-[.16em] font-medium text-ink transition-colors group-focus-within:text-accent'
+// Libellés et champs en Plus Jakarta Sans : une police de texte, nette à toutes les tailles.
+const labelClass = 'mb-2 block font-[family-name:var(--font-jakarta)] text-base font-semibold text-ink transition-colors group-focus-within:text-accent'
 // Un champ encadré, bien lisible, dont le bord s'allume quand on écrit.
 const fieldClass =
-  'w-full rounded-xl border border-ink/25 bg-[#f2f9f9] px-4 py-3 text-lg text-ink placeholder-ink/40 transition-colors focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:opacity-50'
+  'w-full rounded-xl border border-ink/25 bg-[#f2f9f9] px-4 py-3 font-[family-name:var(--font-jakarta)] text-[1.05rem] leading-relaxed text-ink placeholder-ink/40 transition-colors focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:opacity-50'
 
 export default function ContactForm() {
   const [state, formAction, isPending] = useActionState(sendContactEmail, initialState)

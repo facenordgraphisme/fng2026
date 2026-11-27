@@ -35,7 +35,7 @@ export default async function FaqPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      <PageHero eyebrow={faqPage.eyebrow} title={faqPage.heading} lead={faqPage.introParagraph} size="md" model="boussole" />
+      <PageHero eyebrow={faqPage.eyebrow} title={faqPage.heading} lead={faqPage.introParagraph} size="md" />
       <Section label={`${faqs.length} questions`}>
         <FaqList items={faqs.map((faq: any) => ({ q: faq.question, a: faq.answer }))} />
       </Section>

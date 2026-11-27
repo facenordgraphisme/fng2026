@@ -2,7 +2,6 @@ import ContactForm from "@/components/ContactForm";
 import { Metadata } from "next";
 import { getContactPage } from "@/sanity/lib/queries";
 import ContourField from "@/components/site/ContourField";
-import Model3D from "@/components/site/Model3D";
 import { Eyebrow, Words, delay, wrap } from "@/components/site/ui";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,7 +27,6 @@ export default async function ContactPage() {
       <ContourField />
       <div className={`${wrap} grid min-h-screen gap-x-16 gap-y-14 pb-24 pt-32 md:pt-36 lg:grid-cols-[1fr_minmax(0,30rem)] xl:grid-cols-[1fr_minmax(0,34rem)]`}>
         <div className="relative">
-          <Model3D kind="avion" className="absolute -top-20 right-0 size-52 max-md:-right-8 max-md:size-36 xl:size-64" />
           <Eyebrow className="mb-6 text-accent">{contact.eyebrow}</Eyebrow>
           <h1 className="fn-display fn-fs [--fs:clamp(2.9rem,6vw,6.2rem)]">
             <Words text={contact.heading} />

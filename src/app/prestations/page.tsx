@@ -27,7 +27,6 @@ export default function PrestationsPage() {
       <PageHero
         eyebrow="Prestations · Hautes-Alpes (05)"
         title="Prestations web *pour les entreprises des Hautes-Alpes*"
-        model="relief"
         lead="Créer votre site, vendre en ligne, moderniser un site vieillissant, être trouvé sur Google et par les IA, ou développer l'outil métier qui vous manque. Choisissez votre situation — je vous réponds sous 48 h, sans engagement."
         foot={
           <Stats

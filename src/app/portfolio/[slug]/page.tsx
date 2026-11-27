@@ -233,7 +233,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       )}
 
       <CtaBand
-        model="ecran"
         title="Un projet similaire en tête ?"
         text="Contactez-moi pour discuter de vos besoins. Nous construirons ensemble la solution idéale pour votre entreprise."
         primary={{ href: "/contact", label: "Démarrer un projet" }}

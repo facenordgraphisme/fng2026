@@ -58,7 +58,6 @@ export default async function AboutPage() {
         eyebrow="À propos · Embrun (05)"
         title={about.heroHeading}
         size="md"
-        model="mousqueton"
         lead={
           <>
             <p className="mb-4 font-medium text-ink">{about.heroParagraph1}</p>
@@ -112,7 +111,6 @@ export default async function AboutPage() {
       })}
 
       <CtaBand
-        model="relief"
         title="Un projet dans les Hautes-Alpes ?"
         text="Un échange de 30 minutes suffit pour y voir clair. Devis gratuit sous 48 h, sans engagement."
         primary={{ href: "/contact", label: "Prendre contact" }}

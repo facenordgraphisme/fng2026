@@ -250,7 +250,6 @@ export default async function CityPage({
       </Section>
 
       <CtaBand
-        model="relief"
         title={`Votre projet à ${page.city} — devis gratuit sous 48 h`}
         text="Décrivez votre projet en quelques lignes : type de site, nombre de pages, délai souhaité. Je vous réponds avec une estimation claire, sans engagement."
         secondary={{ href: "/blog/prix-site-internet-artisan-pme-hautes-alpes", label: "Voir les tarifs détaillés" }}
